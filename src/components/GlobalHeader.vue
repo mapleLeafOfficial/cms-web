@@ -1,19 +1,26 @@
 <template>
   <div class="global-header">
-    <el-row :gutter="0" align="middle">
-      <el-col :span="4">
-        <RouterLink to="/">
-          <div class="title-bar">
-            <h2>CMS 管理系统</h2>
-          </div>
-        </RouterLink>
+    <el-row :gutter="0" align="middle" class="header-row">
+      <!-- Logo Area (Visible in Top/Mix mode) -->
+      <el-col :span="6" v-if="configStore.navMode !== 'side'">
+        <div class="title-bar" @click="router.push('/')">
+          <el-image v-if="configStore.logo" :src="configStore.logo" class="logo" />
+          <el-text tag="h2" size="large" strong class="m-0 text-gray-800">{{ configStore.siteName }}</el-text>
+        </div>
       </el-col>
-      <el-col :span="18">
+      <el-col :span="6" v-else>
+         <!-- Breadcrumb or trigger can go here -->
+         <div class="px-4"></div>
+      </el-col>
+
+      <!-- Menu Area (Visible in Top/Mix mode) -->
+      <el-col :span="12">
         <el-menu
+          v-if="configStore.navMode !== 'side'"
           :default-active="activeMenu"
           mode="horizontal"
           :ellipsis="false"
-          class="menu"
+          class="header-menu"
         >
           <el-menu-item
             v-for="item in menuItems"
@@ -25,10 +32,13 @@
           </el-menu-item>
         </el-menu>
       </el-col>
-      <el-col :span="2">
+
+      <!-- User Area -->
+      <el-col :span="6">
         <div class="user-area">
           <div v-if="loginUserStore.loginUser.id" class="user-info">
-            {{ loginUserStore.loginUser.userName }}
+             <el-text class="mr-2">{{ loginUserStore.loginUser.userName }}</el-text>
+             <el-button link @click="router.push('/system/config')">设置</el-button>
           </div>
           <div v-else>
             <el-button type="primary" @click="router.push('/user/login')">
@@ -42,67 +52,82 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
+import { useSystemConfigStore } from '@/stores/useSystemConfigStore'
+
+const router = useRouter()
+const route = useRoute()
+const loginUserStore = useLoginUserStore()
+const configStore = useSystemConfigStore()
+
+const activeMenu = computed(() => route.path)
 
 interface MenuItem {
   index: string
   label: string
 }
 
-const router = useRouter()
-const loginUserStore = useLoginUserStore()
-const activeMenu = ref('/')
-
-// 菜单项配置
+// TODO: Shared menu config
 const menuItems: MenuItem[] = [
   { index: '/', label: '主页' },
-  { index: '/about', label: '关于' }
+  { index: '/about', label: '关于' },
+   { index: '/system/config', label: '主题设置' },
 ]
 
-// 路由跳转
 const doMenuClick = (index: string) => {
   router.push({ path: index })
 }
-
-// 监听路由变化同步高亮
-router.afterEach((to) => {
-  activeMenu.value = to.path
-})
 </script>
 
 <style scoped>
 .global-header {
-  width: 100%;
+  height: 60px;
+  background: #fff;
+}
+
+.header-row {
+  height: 100%;
 }
 
 .title-bar {
   display: flex;
   align-items: center;
-  height: 60px;
-  color: #409eff;
+  height: 100%;
+  padding-left: 20px;
   cursor: pointer;
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
 }
 
 .title-bar h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
+  color: #303133;
 }
 
-.menu {
+.header-menu {
   border-bottom: none;
+  background: transparent;
 }
 
 .user-area {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  height: 60px;
+  height: 100%;
+  padding-right: 20px;
 }
 
 .user-info {
   font-size: 14px;
-  color: #333;
+  color: #606266;
+  display: flex;
+  align-items: center;
 }
 </style>

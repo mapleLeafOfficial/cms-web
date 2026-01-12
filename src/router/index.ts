@@ -4,15 +4,27 @@ import type { RouteRecordRaw } from 'vue-router'
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    name: 'home',
-    component: () => import('@/views/HomeView.vue'),
-    meta: { title: '主页' }
-  },
-  {
-    path: '/about',
-    name: 'about',
-    component: () => import('@/views/AboutView.vue'),
-    meta: { title: '关于' }
+    component: () => import('@/layouts/BasicLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'home',
+        component: () => import('@/views/HomeView.vue'),
+        meta: { title: '主页' }
+      },
+      {
+        path: 'about',
+        name: 'about',
+        component: () => import('@/views/AboutView.vue'),
+        meta: { title: '关于' }
+      },
+      {
+        path: 'system/config',
+        name: 'systemConfig',
+        component: () => import('@/views/system/SystemConfigView.vue'),
+        meta: { title: '主题设置' }
+      }
+    ]
   },
   {
     path: '/user/login',
