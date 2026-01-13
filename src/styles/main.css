@@ -27,3 +27,15 @@ a {
 a:hover {
   color: #66b1ff;
 }
+
+/* 灰色模式 - 将整个页面变为灰度 */
+html.gray-mode {
+  filter: grayscale(100%);
+  -webkit-filter: grayscale(100%);
+}
+
+/* 色弱模式 - 降低饱和度并调整对比度，帮助色弱用户 */
+html.weak-mode {
+  filter: invert(80%);
+  -webkit-filter: invert(80%);
+}

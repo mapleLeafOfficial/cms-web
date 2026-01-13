@@ -2,48 +2,64 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getAllConfigs, updateConfig } from '@/api/xitongpeizhiguanli'
 
+// Helper for boolean conversion
+const parseBool = (val: string | boolean | undefined): boolean => {
+    if (typeof val === 'boolean') return val
+    if (val === 'true') return true
+    return false
+}
+
+
+
 export const useSystemConfigStore = defineStore('systemConfig', () => {
-    // State
-    const primaryColor = ref('#1890FF')
-    const loginWallpaper = ref('')
-    const loginLayout = ref('center') // left, center, right
-    const siteName = ref('企业后台')
-    const logo = ref('')
-    const favicon = ref('')
-    const navMode = ref('mix') // side, top, mix
-    const sidebarWidth = ref(256)
-    const headerVisible = ref(true)
-    const footerVisible = ref(true)
-    const layoutMode = ref('fluid') // fluid, fixed
-    const weakMode = ref(false)
-    const grayMode = ref(false)
+    // 1. Basic Mapping
+    const primaryColor = ref('#409EFF')         // sys.theme.primaryColor
+    const sidebarColor = ref('#3C4D5B')         // sys.theme.sidebarColor
+    const siteName = ref('My Admin')            // sys.app.name
+    const logo = ref('/logo.png')               // sys.app.logo
+
+    // 2. Login Page Config
+    const loginLayout = ref('center')           // sys.login.layout
+    const loginWallpaper = ref('')              // sys.login.wallpaper
+
+    // 3. Layout Config
+    const navMode = ref('vertical')             // sys.layout.navMode
+
+    // 4. Display Mode
+    const weakMode = ref(false)                 // sys.display.weakMode
+    const grayMode = ref(false)                 // sys.display.grayMode
+
+    // Helper to convert configValue to string
+    const toStr = (val: any): string => {
+        if (val === null || val === undefined) return ''
+        if (typeof val === 'string') return val
+        if (typeof val === 'object') return JSON.stringify(val)
+        return String(val)
+    }
 
     // Actions
     async function fetchConfigs() {
         try {
             const res = await getAllConfigs()
-            if (res.data && res.data.code === 0 && res.data.data) {
-                // Map backend list to state
-                // Assuming backend returns a list of { configKey, configValue }
-                const configMap: Record<string, string> = {}
-                // @ts-ignore
+            
+            if (res.data && (res.data.code === 0 || res.data.code === 200) && res.data.data) {
+                const configMap: Record<string, any> = {}
                 res.data.data.forEach((item: any) => {
                     configMap[item.configKey] = item.configValue
                 })
 
-                if (configMap['sys.theme.primaryColor']) primaryColor.value = configMap['sys.theme.primaryColor']
-                if (configMap['sys.login.wallpaper']) loginWallpaper.value = configMap['sys.login.wallpaper']
-                if (configMap['sys.login.layout']) loginLayout.value = configMap['sys.login.layout']
-                if (configMap['sys.app.name']) siteName.value = configMap['sys.app.name']
-                if (configMap['sys.app.logo']) logo.value = configMap['sys.app.logo']
-                if (configMap['sys.app.favicon']) favicon.value = configMap['sys.app.favicon']
-                if (configMap['sys.layout.navMode']) navMode.value = configMap['sys.layout.navMode']
-                if (configMap['sys.layout.sidebarWidth']) sidebarWidth.value = Number(configMap['sys.layout.sidebarWidth'])
-                if (configMap['sys.layout.headerVisible']) headerVisible.value = configMap['sys.layout.headerVisible'] === 'true'
-                if (configMap['sys.layout.footerVisible']) footerVisible.value = configMap['sys.layout.footerVisible'] === 'true'
-                if (configMap['sys.layout.mode']) layoutMode.value = configMap['sys.layout.mode']
-                if (configMap['sys.display.weakMode']) weakMode.value = configMap['sys.display.weakMode'] === 'true'
-                if (configMap['sys.display.grayMode']) grayMode.value = configMap['sys.display.grayMode'] === 'true'
+                if (configMap['sys.theme.primaryColor'] !== undefined) primaryColor.value = toStr(configMap['sys.theme.primaryColor'])
+                if (configMap['sys.theme.sidebarColor'] !== undefined) sidebarColor.value = toStr(configMap['sys.theme.sidebarColor'])
+                if (configMap['sys.app.name'] !== undefined) siteName.value = toStr(configMap['sys.app.name'])
+                if (configMap['sys.app.logo'] !== undefined) logo.value = toStr(configMap['sys.app.logo'])
+
+                if (configMap['sys.login.layout'] !== undefined) loginLayout.value = toStr(configMap['sys.login.layout'])
+                if (configMap['sys.login.wallpaper'] !== undefined) loginWallpaper.value = toStr(configMap['sys.login.wallpaper'])
+
+                if (configMap['sys.layout.navMode'] !== undefined) navMode.value = toStr(configMap['sys.layout.navMode'])
+
+                if (configMap['sys.display.weakMode'] !== undefined) weakMode.value = parseBool(configMap['sys.display.weakMode'])
+                if (configMap['sys.display.grayMode'] !== undefined) grayMode.value = parseBool(configMap['sys.display.grayMode'])
 
                 applyConfigs()
             }
@@ -54,23 +70,21 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
 
     async function saveConfig(key: string, value: string) {
         try {
-            // @ts-ignore
             const res = await updateConfig({ configKey: key, configValue: value })
-            if (res.data && res.data.code === 0) {
-                // Update local state mapping
+            if (res.data && (res.data.code === 0 || res.data.code === 200)) {
+                // Update local state immediately for better UX
                 if (key === 'sys.theme.primaryColor') primaryColor.value = value
-                if (key === 'sys.login.wallpaper') loginWallpaper.value = value
-                if (key === 'sys.login.layout') loginLayout.value = value
+                if (key === 'sys.theme.sidebarColor') sidebarColor.value = value
                 if (key === 'sys.app.name') siteName.value = value
                 if (key === 'sys.app.logo') logo.value = value
-                if (key === 'sys.app.favicon') favicon.value = value
+
+                if (key === 'sys.login.layout') loginLayout.value = value
+                if (key === 'sys.login.wallpaper') loginWallpaper.value = value
+
                 if (key === 'sys.layout.navMode') navMode.value = value
-                if (key === 'sys.layout.sidebarWidth') sidebarWidth.value = Number(value)
-                if (key === 'sys.layout.headerVisible') headerVisible.value = value === 'true'
-                if (key === 'sys.layout.footerVisible') footerVisible.value = value === 'true'
-                if (key === 'sys.layout.mode') layoutMode.value = value
-                if (key === 'sys.display.weakMode') weakMode.value = value === 'true'
-                if (key === 'sys.display.grayMode') grayMode.value = value === 'true'
+
+                if (key === 'sys.display.weakMode') weakMode.value = parseBool(value)
+                if (key === 'sys.display.grayMode') grayMode.value = parseBool(value)
 
                 applyConfigs()
                 return true
@@ -83,12 +97,15 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
     }
 
     function applyConfigs() {
-        // Apply primary color to CSS variables
-        document.documentElement.style.setProperty('--el-color-primary', primaryColor.value)
-        // You might need to generate shades here if element-plus doesn't handle it automatically or use a helper
+        const html = document.documentElement
+
+        // Apply Primary Color
+        html.style.setProperty('--el-color-primary', primaryColor.value)
+
+        // Apply Sidebar Color (CSS var for usage in components)
+        html.style.setProperty('--sidebar-bg-color', sidebarColor.value)
 
         // Apply Gray/Weak mode
-        const html = document.documentElement
         if (grayMode.value) html.classList.add('gray-mode')
         else html.classList.remove('gray-mode')
 
@@ -97,33 +114,21 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
 
         // Apply Site Name
         document.title = siteName.value
-
-        // Apply Favicon
-        if (favicon.value) {
-            let link: HTMLLinkElement | null = document.querySelector("link[rel~='icon']")
-            if (!link) {
-                link = document.createElement('link')
-                link.rel = 'icon'
-                document.getElementsByTagName('head')[0].appendChild(link)
-            }
-            link.href = favicon.value
-        }
     }
 
     return {
+        // State
         primaryColor,
-        loginWallpaper,
-        loginLayout,
+        sidebarColor,
         siteName,
         logo,
-        favicon,
+        loginLayout,
+        loginWallpaper,
         navMode,
-        sidebarWidth,
-        headerVisible,
-        footerVisible,
-        layoutMode,
         weakMode,
         grayMode,
+
+        // Actions
         fetchConfigs,
         saveConfig,
         applyConfigs
