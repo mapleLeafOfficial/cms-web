@@ -11,6 +11,32 @@ const parseBool = (val: string | boolean | undefined): boolean => {
 
 
 
+// Helper function to calculate color brightness and determine text color
+const getContrastColor = (hexColor: string): string => {
+    // Remove hash if present
+    const hex = hexColor.replace('#', '')
+
+    // Convert to RGB
+    const r = parseInt(hex.substr(0, 2), 16)
+    const g = parseInt(hex.substr(2, 2), 16)
+    const b = parseInt(hex.substr(4, 2), 16)
+
+    // Calculate relative brightness (YIQ formula)
+    const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000
+
+    // Return black for light backgrounds, white for dark backgrounds
+    return yiq >= 128 ? '#303133' : 'rgba(255, 255, 255, 0.85)'
+}
+
+const getContrastColorHover = (hexColor: string): string => {
+    const hex = hexColor.replace('#', '')
+    const r = parseInt(hex.substr(0, 2), 16)
+    const g = parseInt(hex.substr(2, 2), 16)
+    const b = parseInt(hex.substr(4, 2), 16)
+    const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000
+    return yiq >= 128 ? '#000000' : '#ffffff'
+}
+
 export const useSystemConfigStore = defineStore('systemConfig', () => {
     // 1. Basic Mapping
     const primaryColor = ref('#409EFF')         // sys.theme.primaryColor
@@ -99,8 +125,12 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
     function applyConfigs() {
         const html = document.documentElement
 
-        // Apply Primary Color
-        html.style.setProperty('--el-color-primary', primaryColor.value)
+        // Apply Header Background Color (only for headers)
+        html.style.setProperty('--header-bg-color', primaryColor.value)
+
+        // Apply Header Text Color based on background brightness
+        html.style.setProperty('--header-text-color', getContrastColor(primaryColor.value))
+        html.style.setProperty('--header-text-color-hover', getContrastColorHover(primaryColor.value))
 
         // Apply Sidebar Color (CSS var for usage in components)
         html.style.setProperty('--sidebar-bg-color', sidebarColor.value)

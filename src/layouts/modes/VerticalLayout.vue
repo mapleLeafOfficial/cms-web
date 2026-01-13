@@ -210,8 +210,8 @@ const goToLogin = () => {
 
 /* Sidebar styles */
 .sidebar {
-  background-color: #001529;
-  transition: width 0.3s ease;
+  background-color: var(--sidebar-bg-color);
+  transition: width 0.3s ease, background-color 0.3s ease;
   overflow: hidden;
 }
 
@@ -221,7 +221,7 @@ const goToLogin = () => {
   justify-content: center;
   height: 60px;
   padding: 0 16px;
-  background-color: #002140;
+  background-color: color-mix(in srgb, var(--sidebar-bg-color), black 15%);
   overflow: hidden;
   transition: all 0.3s ease;
 }
@@ -248,7 +248,7 @@ const goToLogin = () => {
 
 .sidebar-menu {
   border-right: none;
-  background-color: #001529;
+  background-color: var(--sidebar-bg-color);
   height: calc(100vh - 60px);
   overflow-y: auto;
 }
@@ -274,7 +274,7 @@ const goToLogin = () => {
 }
 
 :deep(.sidebar-menu .el-sub-menu .el-menu) {
-  background-color: #000c17;
+  background-color: color-mix(in srgb, var(--sidebar-bg-color), black 20%);
 }
 
 /* Header styles */
@@ -282,9 +282,10 @@ const goToLogin = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #fff;
+  background-color: var(--header-bg-color);
   padding: 0 16px;
   box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  transition: background-color 0.3s ease;
 }
 
 .menu-trigger,
@@ -296,12 +297,14 @@ const goToLogin = () => {
   height: 40px;
   cursor: pointer;
   border-radius: 4px;
-  transition: background-color 0.3s;
+  color: var(--header-text-color);
+  transition: background-color 0.3s, color 0.3s;
 }
 
 .menu-trigger:hover,
 .collapse-trigger:hover {
   background-color: rgba(0, 0, 0, 0.04);
+  color: var(--header-text-color-hover);
 }
 
 .header-right {
@@ -316,7 +319,17 @@ const goToLogin = () => {
 }
 
 .user-name {
-  color: #303133;
+  color: var(--header-text-color);
+}
+
+:deep(.header-right .el-button--link) {
+  color: var(--header-text-color);
+  opacity: 0.85;
+}
+
+:deep(.header-right .el-button--link:hover) {
+  color: var(--header-text-color-hover);
+  opacity: 1;
 }
 
 /* Main content */
@@ -333,12 +346,12 @@ const goToLogin = () => {
 
 .drawer-sider {
   height: 100%;
-  background-color: #001529;
+  background-color: var(--sidebar-bg-color);
 }
 
 .drawer-menu {
   border-right: none;
-  background-color: #001529;
+  background-color: var(--sidebar-bg-color);
 }
 
 :deep(.drawer-menu .el-menu-item),
@@ -357,7 +370,7 @@ const goToLogin = () => {
 }
 
 :deep(.drawer-menu .el-sub-menu .el-menu) {
-  background-color: #000c17;
+  background-color: color-mix(in srgb, var(--sidebar-bg-color), black 20%);
 }
 
 /* Mobile specific */
