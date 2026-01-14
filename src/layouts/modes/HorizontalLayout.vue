@@ -7,7 +7,7 @@
         v-model="drawerVisible"
         :with-header="false"
         direction="ltr"
-        size="256px"
+        size="280px"
         class="mobile-drawer"
         @close="onDrawerClose"
       >
@@ -46,7 +46,7 @@
       </el-drawer>
 
       <!-- Header with Logo and Navigation Menu -->
-      <el-header class="header" height="60px">
+      <el-header class="header" height="64px">
         <!-- Mobile menu trigger -->
         <div v-if="isMobile" class="menu-trigger" @click="drawerVisible = true">
           <el-icon :size="20"><Menu /></el-icon>
@@ -91,8 +91,31 @@
         <!-- User Area -->
         <div class="header-right">
           <div v-if="loginUserStore.loginUser.id" class="user-info">
-            <el-text class="user-name">{{ loginUserStore.loginUser.userName }}</el-text>
-            <el-button link @click="goToSettings">设置</el-button>
+            <el-dropdown trigger="click">
+              <div class="avatar-container">
+                <el-avatar
+                  v-if="loginUserStore.loginUser.userAvatar"
+                  :src="avatarUrl"
+                  :size="36"
+                />
+                <el-avatar v-else :size="36">
+                  {{ loginUserStore.loginUser.userName?.charAt(0) || 'U' }}
+                </el-avatar>
+                <span v-if="!isMobile" class="user-name">{{ loginUserStore.loginUser.userName }}</span>
+              </div>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item @click="goToProfile">
+                    <el-icon><User /></el-icon>
+                    个人中心
+                  </el-dropdown-item>
+                  <el-dropdown-item divided @click="handleLogout">
+                    <el-icon><SwitchButton /></el-icon>
+                    退出登录
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </div>
           <div v-else>
             <el-button type="primary" @click="goToLogin">登录</el-button>
@@ -111,11 +134,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useSystemConfigStore } from '@/stores/useSystemConfigStore'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
 import { menuItems } from '@/components/MenuConfig'
-import { Menu } from '@element-plus/icons-vue'
+import { Menu, User, SwitchButton } from '@element-plus/icons-vue'
 import { getResourceUrl } from '@/constants'
+import { logout as logoutApi } from '@/api/renzhengjiekou'
 
 const router = useRouter()
 const route = useRoute()
@@ -124,6 +149,9 @@ const loginUserStore = useLoginUserStore()
 
 // 计算 logo URL
 const logoUrl = computed(() => getResourceUrl(configStore.logo))
+
+// 计算头像 URL
+const avatarUrl = computed(() => getResourceUrl(loginUserStore.loginUser.userAvatar || ''))
 
 // Mobile detection
 const isMobile = ref(false)
@@ -181,139 +209,153 @@ const goToSettings = () => {
 const goToLogin = () => {
   router.push('/user/login')
 }
-</script>
 
+const goToProfile = () => {
+  router.push('/user/profile')
+}
+
+const handleLogout = async () => {
+  try {
+    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+
+    await logoutApi()
+    localStorage.removeItem('token')
+    loginUserStore.clearLoginUser()
+    ElMessage.success('已退出登录')
+    router.push('/user/login')
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      console.error('退出登录失败:', error)
+      localStorage.removeItem('token')
+      loginUserStore.clearLoginUser()
+      ElMessage.success('已退出登录')
+      router.push('/user/login')
+    }
+  }
+}
+</script>
 
 <style scoped>
 .horizontal-layout {
-  min-height: 100vh;
-  background-color: #f0f2f5;
+  @apply bg-slate-50;
+  background: var(--page-bg);
 }
 
-/* Header styles */
+/* ==================== Header ==================== */
 .header {
-  display: flex;
-  align-items: center;
-  background-color: var(--header-bg-color);
-  padding: 0 16px;
-  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  @apply flex items-center;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   transition: background-color 0.3s ease;
 }
 
 .menu-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  cursor: pointer;
-  border-radius: 4px;
-  color: var(--header-text-color);
-  transition: background-color 0.3s, color 0.3s;
+  @apply flex items-center justify-center;
+  @apply w-10 h-10 rounded-xl cursor-pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
 }
 
 .menu-trigger:hover {
-  background-color: rgba(0, 0, 0, 0.04);
-  color: var(--header-text-color-hover);
+  background: var(--hover-bg);
 }
 
-/* Logo Area */
+/* ==================== Logo Area ==================== */
 .logo-area {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  padding-right: 24px;
+  @apply flex items-center h-full;
+  padding-right: 2rem;
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .logo {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
+  @apply w-8 h-8 flex-shrink-0;
 }
 
 .site-name {
-  margin-left: 12px;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--header-text-color);
+  @apply ml-3 text-lg font-semibold;
+  color: var(--header-text-color, #1e293b);
   white-space: nowrap;
 }
 
-/* Header Menu */
+/* ==================== Header Menu ==================== */
 .header-menu {
   flex: 1;
   border-bottom: none;
   background-color: transparent;
-  height: 60px;
-  line-height: 60px;
+  height: 64px;
+  line-height: 64px;
 }
 
 :deep(.header-menu .el-menu-item),
 :deep(.header-menu .el-sub-menu__title) {
-  color: var(--header-text-color);
+  color: var(--header-text-color, #475569);
   opacity: 0.85;
   border-bottom: none;
-  height: 60px;
-  line-height: 60px;
+  height: 64px;
+  line-height: 64px;
+  transition: all 0.2s ease;
 }
 
 :deep(.header-menu .el-menu-item:hover),
 :deep(.header-menu .el-sub-menu__title:hover) {
-  color: var(--header-text-color-hover);
+  color: var(--header-text-color-hover, #1e293b);
   opacity: 1;
-  background-color: rgba(0, 0, 0, 0.04);
+  background-color: var(--hover-bg);
 }
 
 :deep(.header-menu .el-menu-item.is-active) {
-  color: var(--header-text-color-hover);
+  color: #2563eb;
   opacity: 1;
-  border-bottom: 2px solid #409EFF;
+  border-bottom: 2px solid #2563eb;
 }
 
 :deep(.header-menu .el-sub-menu.is-active .el-sub-menu__title) {
-  color: var(--header-text-color-hover);
+  color: #2563eb;
   opacity: 1;
-  border-bottom: 2px solid #409EFF;
+  border-bottom: 2px solid #2563eb;
 }
 
-/* Header Right */
+/* ==================== Header Right ==================== */
 .header-right {
-  display: flex;
-  align-items: center;
+  @apply flex items-center;
   margin-left: auto;
   flex-shrink: 0;
 }
 
 .user-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  @apply flex items-center;
+}
+
+.avatar-container {
+  @apply flex items-center gap-2 cursor-pointer;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.avatar-container:hover {
+  background: var(--hover-bg);
 }
 
 .user-name {
-  color: var(--header-text-color);
+  @apply text-sm font-medium;
+  color: var(--text-primary);
 }
 
-:deep(.header-right .el-button--link) {
-  color: var(--header-text-color);
-  opacity: 0.85;
-}
-
-:deep(.header-right .el-button--link:hover) {
-  color: var(--header-text-color-hover);
-  opacity: 1;
-}
-
-/* Main content - Full Width */
+/* ==================== Main Content ==================== */
 .main-content {
-  padding: 24px;
-  background-color: #f0f2f5;
-  min-height: calc(100vh - 60px);
+  @apply p-6 bg-transparent;
+  min-height: calc(100vh - 64px);
 }
 
-/* Mobile drawer styles */
+/* ==================== Mobile Drawer ==================== */
 .mobile-drawer :deep(.el-drawer__body) {
   padding: 0;
 }
@@ -324,13 +366,10 @@ const goToLogin = () => {
 }
 
 .drawer-sider .logo-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 60px;
-  padding: 0 16px;
-  background-color: color-mix(in srgb, var(--sidebar-bg-color), black 15%);
-  overflow: hidden;
+  @apply flex items-center justify-center;
+  height: 64px;
+  padding: 0 1.25rem;
+  background-color: color-mix(in srgb, var(--sidebar-bg-color), black 10%);
 }
 
 .drawer-menu {
@@ -340,7 +379,7 @@ const goToLogin = () => {
 
 :deep(.drawer-menu .el-menu-item),
 :deep(.drawer-menu .el-sub-menu__title) {
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 :deep(.drawer-menu .el-menu-item:hover),
@@ -350,19 +389,23 @@ const goToLogin = () => {
 
 :deep(.drawer-menu .el-menu-item.is-active) {
   color: #fff;
-  background-color: var(--el-color-primary);
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.9));
 }
 
 :deep(.drawer-menu .el-sub-menu .el-menu) {
-  background-color: color-mix(in srgb, var(--sidebar-bg-color), black 20%);
+  background-color: color-mix(in srgb, var(--sidebar-bg-color), black 15%);
 }
 
-/* Mobile specific */
+/* ==================== Mobile Responsive ==================== */
 .is-mobile .header {
-  padding: 0 12px;
+  padding: 0 1rem;
 }
 
 .is-mobile .main-content {
-  padding: 16px;
+  padding: 1rem;
+}
+
+.is-mobile .user-name {
+  display: none;
 }
 </style>

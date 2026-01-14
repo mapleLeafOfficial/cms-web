@@ -8,6 +8,21 @@ const myAxios = axios.create({
   withCredentials: true
 })
 
+// 请求拦截器 - 添加 token
+myAxios.interceptors.request.use(
+  function (config) {
+    // 从 localStorage 获取 token
+    const token = localStorage.getItem('token')
+    if (token) {
+      config.headers['Authorization'] = `Bearer ${token}`
+    }
+    return config
+  },
+  function (error) {
+    return Promise.reject(error)
+  }
+)
+
 // 响应拦截器
 myAxios.interceptors.response.use(
   function (response) {
@@ -16,9 +31,12 @@ myAxios.interceptors.response.use(
     if (data.code === 40100) {
       if (
         !response.request.responseURL.includes('user/get/login') &&
+        !response.request.responseURL.includes('/auth/login') &&
         !window.location.pathname.includes('/user/login')
       ) {
         ElMessage.warning('请先登录')
+        // 清除 token
+        localStorage.removeItem('token')
         window.location.href = `/user/login?redirect=${window.location.href}`
       }
     }

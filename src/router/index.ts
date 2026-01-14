@@ -23,6 +23,12 @@ const routes: RouteRecordRaw[] = [
         name: 'systemConfig',
         component: () => import('@/views/system/SystemConfigView.vue'),
         meta: { title: '主题设置' }
+      },
+      {
+        path: 'user/profile',
+        name: 'userProfile',
+        component: () => import('@/views/user/ProfileView.vue'),
+        meta: { title: '个人中心' }
       }
     ]
   },
@@ -31,6 +37,12 @@ const routes: RouteRecordRaw[] = [
     name: 'userLogin',
     component: () => import('@/views/user/LoginView.vue'),
     meta: { title: '登录' }
+  },
+  {
+    path: '/user/register',
+    name: 'userRegister',
+    component: () => import('@/views/user/RegisterView.vue'),
+    meta: { title: '注册' }
   }
 ]
 

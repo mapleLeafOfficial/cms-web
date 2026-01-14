@@ -7,7 +7,7 @@
         v-model="mobileSiderOpen"
         :with-header="false"
         direction="ltr"
-        size="256px"
+        size="280px"
         class="mobile-sider-drawer"
       >
         <GlobalSider :show-logo="true" :collapsed="false" />
@@ -94,72 +94,77 @@ const contentWidthClass = computed(() => {
 
 <style scoped>
 #basicLayout {
-  height: 100%;
-  background-color: #f0f2f5;
+  @apply bg-slate-50;
+  background: var(--page-bg);
 }
 
+/* ==================== Sider ==================== */
 .sider {
-  background-color: #fff;
-  box-shadow: 2px 0 8px 0 rgba(29, 35, 41, 0.05);
+  background: var(--card-bg);
+  border-right: 1px solid var(--border-color);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.04);
   z-index: 10;
-  transition: all 0.2s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Mobile Sider Drawer Styles */
-:deep(.mobile-sider-drawer .el-drawer__body) {
-  padding: 0;
-}
-
+/* ==================== Header ==================== */
 .header {
-  background-color: #fff;
-  padding: 0;
-  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border-color);
+  @apply flex items-center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   z-index: 9;
-  display: flex;
-  align-items: center;
+  transition: all 0.3s ease;
 }
 
 .mobile-trigger {
-  padding: 0 24px;
-  height: 64px;
-  display: flex;
-  align-items: center;
+  @apply flex items-center justify-center;
+  width: 48px;
+  height: 48px;
   cursor: pointer;
-  transition: all 0.3s;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease;
 }
 
 .mobile-trigger:hover {
-  background: rgba(0, 0, 0, 0.025);
+  background: var(--hover-bg);
 }
 
+/* ==================== Content ==================== */
 .content {
-  padding: 24px;
-  overflow-y: auto;
+  @apply overflow-y-auto;
+  padding: 1.5rem;
 }
 
 .content-fluid {
-  width: 100%;
+  @apply w-full;
 }
 
 .content-fixed {
+  @apply w-full mx-auto;
   max-width: 1200px;
-  margin: 0 auto;
-  width: 100%;
 }
 
+/* ==================== Footer ==================== */
 .footer {
-  text-align: center;
-  color: rgba(0, 0, 0, 0.45);
-  font-size: 14px;
-  padding: 16px 0;
+  @apply text-center backdrop-blur-sm border-t;
+  background: var(--card-bg);
+  border-color: var(--border-color);
+  @apply text-sm;
+  color: var(--text-muted);
+  padding: 1rem 0;
 }
 
-/* Weak Mode */
+/* ==================== Drawer ==================== */
+:deep(.mobile-sider-drawer .el-drawer__body) {
+  @apply p-0;
+}
+
+/* ==================== Modes ==================== */
 .weak-mode {
   filter: invert(80%);
 }
 
-/* Gray Mode */
 .gray-mode {
   filter: grayscale(100%);
 }

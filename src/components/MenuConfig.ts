@@ -1,4 +1,4 @@
-import { HomeFilled, InfoFilled, Setting } from '@element-plus/icons-vue'
+import { HomeFilled, InfoFilled, Setting, User } from '@element-plus/icons-vue'
 import type { MenuItem } from '@/types/layout'
 
 /**
@@ -15,7 +15,8 @@ export const menuItems: MenuItem[] = [
     children: [
       { index: '/system/config', label: '主题设置' }
     ]
-  }
+  },
+  { index: '/user/profile', label: '个人中心', icon: User }
 ]
 
 /**

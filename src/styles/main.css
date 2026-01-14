@@ -1,4 +1,42 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==================== CSS 变量默认值（保底配色） ==================== */
+:root {
+  /* 页面背景 */
+  --page-bg: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
+
+  /* 卡片样式 */
+  --card-bg: rgba(255, 255, 255, 0.8);
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(226, 232, 240, 0.5);
+  --glass-shadow: 0 8px 32px rgba(148, 163, 184, 0.15), 0 2px 8px rgba(148, 163, 184, 0.1);
+
+  /* 文字颜色 */
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  /* 边框和分隔线 */
+  --border-color: rgba(226, 232, 240, 0.6);
+
+  /* 输入框 */
+  --input-bg: rgba(248, 250, 252, 0.8);
+  --input-border: #cbd5e1;
+
+  /* 交互状态 */
+  --hover-bg: rgba(59, 130, 246, 0.08);
+  --active-bg: rgba(59, 130, 246, 0.15);
+
+  /* 侧边栏 */
+  --sidebar-bg-color: #3C4D5B;
+
+  /* 头部 */
+  --header-bg-color: #409EFF;
+  --header-text-color: #1e293b;
+  --header-text-color-hover: #000000;
+}
 
 /* 全局样式 */
 * {
@@ -38,4 +76,79 @@ html.gray-mode {
 html.weak-mode {
   filter: invert(80%);
   -webkit-filter: invert(80%);
+}
+
+/* ==================== 通用组件样式 ==================== */
+@layer components {
+  /* 玻璃态卡片 */
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-md border border-white/40 rounded-2xl;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .glass-card:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  /* 页面背景 */
+  .page-bg {
+    @apply min-h-screen;
+    background: linear-gradient(135deg, #f8fafc 0%, rgba(219, 234, 254, 0.3) 50%, #f1f5f9 100%);
+  }
+
+  /* 卡片头部 */
+  .card-header {
+    @apply flex items-center gap-3 px-6 py-5;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  }
+
+  .card-title {
+    @apply text-base font-semibold text-slate-800;
+  }
+
+  /* 卡片主体 */
+  .card-body {
+    @apply px-6 py-5;
+  }
+
+  /* 按钮样式 */
+  .btn-primary {
+    @apply px-5 py-2.5 text-sm font-medium text-white rounded-lg;
+    background: linear-gradient(to right, #3b82f6, #2563eb);
+    box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(to right, #2563eb, #1d4ed8);
+    box-shadow: 0 6px 8px -1px rgba(59, 130, 246, 0.4);
+  }
+
+  .btn-warning {
+    @apply px-5 py-2.5 text-sm font-medium text-white rounded-lg;
+    background: linear-gradient(to right, #f97316, #ea580c);
+    box-shadow: 0 4px 6px -1px rgba(249, 115, 22, 0.3);
+    transition: all 0.2s ease;
+  }
+
+  .btn-warning:hover:not(:disabled) {
+    background: linear-gradient(to right, #ea580c, #c2410c);
+    box-shadow: 0 6px 8px -1px rgba(249, 115, 22, 0.4);
+  }
+
+  /* 表单输入框 */
+  .modern-input .el-input__wrapper {
+    @apply bg-slate-50/50 rounded-lg;
+    transition: all 0.2s ease;
+  }
+
+  .modern-input .el-input__wrapper:hover {
+    @apply border-slate-300;
+  }
+
+  .modern-input .el-input__wrapper.is-focus {
+    @apply border-blue-400;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  }
 }
