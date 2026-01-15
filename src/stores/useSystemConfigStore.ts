@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getAllConfigs, updateConfig } from '@/api/xitongpeizhiguanli'
+import { getPublicConfigs, updateConfig } from '@/api/xitongpeizhiguanli'
 
 // Helper for boolean conversion
 const parseBool = (val: string | boolean | undefined): boolean => {
@@ -47,6 +47,7 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
     // 2. Login Page Config
     const loginLayout = ref('center')           // sys.login.layout
     const loginWallpaper = ref('')              // sys.login.wallpaper
+    const loginStyle = ref('default')           // sys.login.style
 
     // 3. Layout Config
     const navMode = ref('vertical')             // sys.layout.navMode
@@ -69,13 +70,10 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
     // Actions
     async function fetchConfigs() {
         try {
-            const res = await getAllConfigs()
-            
+            const res = await getPublicConfigs()
+
             if (res.data && (res.data.code === 0 || res.data.code === 200) && res.data.data) {
-                const configMap: Record<string, any> = {}
-                res.data.data.forEach((item: any) => {
-                    configMap[item.configKey] = item.configValue
-                })
+                const configMap = res.data.data
 
                 if (configMap['sys.theme.primaryColor'] !== undefined) primaryColor.value = toStr(configMap['sys.theme.primaryColor'])
                 if (configMap['sys.theme.sidebarColor'] !== undefined) sidebarColor.value = toStr(configMap['sys.theme.sidebarColor'])
@@ -84,6 +82,7 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
 
                 if (configMap['sys.login.layout'] !== undefined) loginLayout.value = toStr(configMap['sys.login.layout'])
                 if (configMap['sys.login.wallpaper'] !== undefined) loginWallpaper.value = toStr(configMap['sys.login.wallpaper'])
+                if (configMap['sys.login.style'] !== undefined) loginStyle.value = toStr(configMap['sys.login.style'])
 
                 if (configMap['sys.layout.navMode'] !== undefined) navMode.value = toStr(configMap['sys.layout.navMode'])
 
@@ -110,6 +109,7 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
 
                 if (key === 'sys.login.layout') loginLayout.value = value
                 if (key === 'sys.login.wallpaper') loginWallpaper.value = value
+                if (key === 'sys.login.style') loginStyle.value = value
 
                 if (key === 'sys.layout.navMode') navMode.value = value
 
@@ -120,8 +120,10 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
                 applyConfigs()
                 return true
             }
+            // 权限错误或其他错误已由响应拦截器处理，返回 false
             return false
         } catch (error) {
+            // 错误已在响应拦截器中处理（如 40300 权限错误）
             console.error('Failed to save config:', error)
             return false
         }
@@ -197,6 +199,7 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
         logo,
         loginLayout,
         loginWallpaper,
+        loginStyle,
         navMode,
         weakMode,
         grayMode,

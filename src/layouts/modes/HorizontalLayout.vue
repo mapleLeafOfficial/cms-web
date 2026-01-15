@@ -137,7 +137,8 @@ import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useSystemConfigStore } from '@/stores/useSystemConfigStore'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
-import { menuItems } from '@/components/MenuConfig'
+import { useMenuStore } from '@/stores/useMenuStore'
+import { useDynamicMenu } from '@/components/MenuConfig'
 import { Menu, User, SwitchButton } from '@element-plus/icons-vue'
 import { getResourceUrl } from '@/constants'
 import { logout as logoutApi } from '@/api/renzhengjiekou'
@@ -146,6 +147,10 @@ const router = useRouter()
 const route = useRoute()
 const configStore = useSystemConfigStore()
 const loginUserStore = useLoginUserStore()
+const menuStore = useMenuStore()
+
+// 动态菜单
+const { menuItems } = useDynamicMenu()
 
 // 计算 logo URL
 const logoUrl = computed(() => getResourceUrl(configStore.logo))
@@ -225,6 +230,7 @@ const handleLogout = async () => {
     await logoutApi()
     localStorage.removeItem('token')
     loginUserStore.clearLoginUser()
+    menuStore.resetRoutes()
     ElMessage.success('已退出登录')
     router.push('/user/login')
   } catch (error: any) {
@@ -232,6 +238,7 @@ const handleLogout = async () => {
       console.error('退出登录失败:', error)
       localStorage.removeItem('token')
       loginUserStore.clearLoginUser()
+      menuStore.resetRoutes()
       ElMessage.success('已退出登录')
       router.push('/user/login')
     }

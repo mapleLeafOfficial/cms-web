@@ -150,7 +150,8 @@ import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useSystemConfigStore } from '@/stores/useSystemConfigStore'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
-import { menuItems } from '@/components/MenuConfig'
+import { useMenuStore } from '@/stores/useMenuStore'
+import { useDynamicMenu } from '@/components/MenuConfig'
 import { Menu, Fold, Expand, User, SwitchButton } from '@element-plus/icons-vue'
 import { getResourceUrl } from '@/constants'
 import { logout as logoutApi } from '@/api/renzhengjiekou'
@@ -159,6 +160,10 @@ const router = useRouter()
 const route = useRoute()
 const configStore = useSystemConfigStore()
 const loginUserStore = useLoginUserStore()
+const menuStore = useMenuStore()
+
+// 动态菜单
+const { menuItems } = useDynamicMenu()
 
 // 计算 logo URL
 const logoUrl = computed(() => getResourceUrl(configStore.logo))
@@ -249,6 +254,9 @@ const handleLogout = async () => {
     localStorage.removeItem('token')
     loginUserStore.clearLoginUser()
 
+    // 重置路由和菜单状态
+    menuStore.resetRoutes()
+
     ElMessage.success('已退出登录')
 
     // 跳转到登录页
@@ -259,6 +267,7 @@ const handleLogout = async () => {
       // 即使 API 调用失败，也清除本地状态
       localStorage.removeItem('token')
       loginUserStore.clearLoginUser()
+      menuStore.resetRoutes()
       ElMessage.success('已退出登录')
       router.push('/user/login')
     }

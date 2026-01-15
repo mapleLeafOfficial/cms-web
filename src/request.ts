@@ -40,6 +40,10 @@ myAxios.interceptors.response.use(
         window.location.href = `/user/login?redirect=${window.location.href}`
       }
     }
+    // 40300: 权限不足处理
+    if (data.code === 40300) {
+      ElMessage.error(data.message || '权限不足，需要管理员权限')
+    }
     return response
   },
   function (error) {

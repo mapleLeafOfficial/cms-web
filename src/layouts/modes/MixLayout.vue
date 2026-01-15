@@ -152,7 +152,8 @@ import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useSystemConfigStore } from '@/stores/useSystemConfigStore'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
-import { menuItems, getTopLevelMenuItems, getSubMenuItems, findTopMenuByPath } from '@/components/MenuConfig'
+import { useMenuStore } from '@/stores/useMenuStore'
+import { useDynamicMenu, getTopLevelMenuItems, getSubMenuItems, findTopMenuByPath } from '@/components/MenuConfig'
 import { Menu, User, SwitchButton } from '@element-plus/icons-vue'
 import type { MenuItem } from '@/types/layout'
 import { getResourceUrl } from '@/constants'
@@ -162,6 +163,10 @@ const router = useRouter()
 const route = useRoute()
 const configStore = useSystemConfigStore()
 const loginUserStore = useLoginUserStore()
+const menuStore = useMenuStore()
+
+// 动态菜单
+const { menuItems } = useDynamicMenu()
 
 // 计算 logo URL
 const logoUrl = computed(() => getResourceUrl(configStore.logo))
@@ -221,7 +226,7 @@ const onTopMenuSelect = (index: string) => {
   activeTopMenu.value = index
 
   // Find the menu item
-  const menuItem = menuItems.find(item => item.index === index)
+  const menuItem = topLevelMenuItems.value.find(item => item.index === index)
 
   if (menuItem?.children?.length) {
     // If has children, navigate to first child
@@ -276,6 +281,7 @@ const handleLogout = async () => {
     await logoutApi()
     localStorage.removeItem('token')
     loginUserStore.clearLoginUser()
+    menuStore.resetRoutes()
     ElMessage.success('已退出登录')
     router.push('/user/login')
   } catch (error: any) {
@@ -283,6 +289,7 @@ const handleLogout = async () => {
       console.error('退出登录失败:', error)
       localStorage.removeItem('token')
       loginUserStore.clearLoginUser()
+      menuStore.resetRoutes()
       ElMessage.success('已退出登录')
       router.push('/user/login')
     }

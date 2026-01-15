@@ -1,6 +1,22 @@
 <template>
+  <!-- 全局加载遮罩 -->
+  <Transition name="loading-fade">
+    <div v-if="initialLoading" class="loading-overlay">
+      <div class="loading-container">
+        <!-- 旋转加载动画 -->
+        <div class="spinner">
+          <div class="spinner-ring"></div>
+          <div class="spinner-ring"></div>
+          <div class="spinner-ring"></div>
+          <div class="spinner-ring"></div>
+        </div>
+        <p class="loading-text">正在加载配置...</p>
+      </div>
+    </div>
+  </Transition>
+
   <!-- 现代玻璃态背景 -->
-  <div class="glass-bg min-h-screen p-4 sm:p-6 lg:p-8">
+  <div class="glass-bg min-h-screen p-4 sm:p-6 lg:p-8" :class="{ 'content-blurred': initialLoading }">
 
     <!-- 页面标题区 -->
     <div class="mb-8 max-w-7xl mx-auto">
@@ -221,8 +237,133 @@
             </svg>
             <h3 class="card-title">登录页配置 <span class="text-xs text-slate-400 font-normal">sys.login.*</span></h3>
           </div>
-          <div class="card-body space-y-4">
+          <div class="card-body space-y-5">
+            <!-- 登录样式选择 -->
             <div class="form-group">
+              <label class="form-label mb-3">登录页面样式 <span class="text-xs text-slate-400 ml-1">style</span></label>
+              <div class="login-style-grid">
+                <!-- Default 样式 -->
+                <div
+                  class="login-style-card"
+                  :class="{ 'login-style-active': localConfig.loginStyle === 'default' }"
+                  @click="changeLoginStyle('default')"
+                >
+                  <div class="style-preview default-preview">
+                    <div class="preview-card"></div>
+                  </div>
+                  <span class="style-name">默认样式</span>
+                  <span class="style-desc">玻璃态渐变</span>
+                  <div class="style-check" :class="{ 'opacity-100': localConfig.loginStyle === 'default', 'opacity-0': localConfig.loginStyle !== 'default' }">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Modern 样式 -->
+                <div
+                  class="login-style-card"
+                  :class="{ 'login-style-active': localConfig.loginStyle === 'modern' }"
+                  @click="changeLoginStyle('modern')"
+                >
+                  <div class="style-preview modern-preview">
+                    <div class="preview-left"></div>
+                    <div class="preview-right">
+                      <div class="preview-form"></div>
+                    </div>
+                  </div>
+                  <span class="style-name">现代简约</span>
+                  <span class="style-desc">分屏布局</span>
+                  <div class="style-check" :class="{ 'opacity-100': localConfig.loginStyle === 'modern', 'opacity-0': localConfig.loginStyle !== 'modern' }">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Glassmorphism 样式 -->
+                <div
+                  class="login-style-card"
+                  :class="{ 'login-style-active': localConfig.loginStyle === 'glassmorphism' }"
+                  @click="changeLoginStyle('glassmorphism')"
+                >
+                  <div class="style-preview glass-preview">
+                    <div class="preview-blob"></div>
+                    <div class="preview-glass-card"></div>
+                  </div>
+                  <span class="style-name">玻璃态</span>
+                  <span class="style-desc">毛玻璃效果</span>
+                  <div class="style-check" :class="{ 'opacity-100': localConfig.loginStyle === 'glassmorphism', 'opacity-0': localConfig.loginStyle !== 'glassmorphism' }">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Gradient 样式 -->
+                <div
+                  class="login-style-card"
+                  :class="{ 'login-style-active': localConfig.loginStyle === 'gradient' }"
+                  @click="changeLoginStyle('gradient')"
+                >
+                  <div class="style-preview gradient-preview">
+                    <div class="preview-gradient-bg"></div>
+                    <div class="preview-gradient-card"></div>
+                  </div>
+                  <span class="style-name">极光渐变</span>
+                  <span class="style-desc">动态渐变</span>
+                  <div class="style-check" :class="{ 'opacity-100': localConfig.loginStyle === 'gradient', 'opacity-0': localConfig.loginStyle !== 'gradient' }">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- SplitScreen 样式 -->
+                <div
+                  class="login-style-card"
+                  :class="{ 'login-style-active': localConfig.loginStyle === 'split-screen' }"
+                  @click="changeLoginStyle('split-screen')"
+                >
+                  <div class="style-preview split-preview">
+                    <div class="preview-split-left"></div>
+                    <div class="preview-split-right">
+                      <div class="preview-split-form"></div>
+                    </div>
+                  </div>
+                  <span class="style-name">分屏设计</span>
+                  <span class="style-desc">左右分栏</span>
+                  <div class="style-check" :class="{ 'opacity-100': localConfig.loginStyle === 'split-screen', 'opacity-0': localConfig.loginStyle !== 'split-screen' }">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Bento 样式 -->
+                <div
+                  class="login-style-card"
+                  :class="{ 'login-style-active': localConfig.loginStyle === 'bento' }"
+                  @click="changeLoginStyle('bento')"
+                >
+                  <div class="style-preview bento-preview">
+                    <div class="preview-bento-1"></div>
+                    <div class="preview-bento-2"></div>
+                    <div class="preview-bento-card"></div>
+                  </div>
+                  <span class="style-name">Bento 卡片</span>
+                  <span class="style-desc">网格布局</span>
+                  <div class="style-check" :class="{ 'opacity-100': localConfig.loginStyle === 'bento', 'opacity-0': localConfig.loginStyle !== 'bento' }">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 布局模式 - 仅默认样式显示 -->
+            <div v-if="localConfig.loginStyle === 'default'" class="form-group">
               <label class="form-label">布局模式 <span class="text-xs text-slate-400 ml-1">layout</span></label>
               <el-radio-group v-model="localConfig.loginLayout" class="modern-radio-group">
                 <el-radio value="center" class="modern-radio">居中</el-radio>
@@ -230,7 +371,8 @@
                 <el-radio value="right" class="modern-radio">右侧</el-radio>
               </el-radio-group>
             </div>
-            <div class="form-group">
+            <!-- 背景图 - 仅默认样式显示 -->
+            <div v-if="localConfig.loginStyle === 'default'" class="form-group">
               <label class="form-label">背景图 <span class="text-xs text-slate-400 ml-1">wallpaper</span></label>
               <ImageUploader v-model="localConfig.loginWallpaper" action="/api/config/upload/image" />
             </div>
@@ -281,10 +423,12 @@ const localConfig = ref({
   grayMode: false,
   darkMode: false,
   loginLayout: 'center' as 'center' | 'left' | 'right',
-  loginWallpaper: ''
+  loginWallpaper: '',
+  loginStyle: 'default' as 'default' | 'modern' | 'glassmorphism' | 'gradient' | 'split-screen' | 'bento'
 })
 
 const saving = ref(false)
+const initialLoading = ref(true)
 const navModeChanged = ref(false)
 const originalNavMode = ref<'vertical' | 'horizontal' | 'mix'>('vertical')
 
@@ -300,7 +444,8 @@ const syncFromStore = () => {
     grayMode: store.grayMode,
     darkMode: store.darkMode,
     loginLayout: store.loginLayout as 'center' | 'left' | 'right',
-    loginWallpaper: store.loginWallpaper
+    loginWallpaper: store.loginWallpaper,
+    loginStyle: store.loginStyle as 'default' | 'modern' | 'glassmorphism' | 'gradient' | 'split-screen' | 'bento'
   }
   // 保存原始布局模式用于比较
   originalNavMode.value = localConfig.value.navMode
@@ -320,6 +465,7 @@ const applyPreview = () => {
   store.darkMode = localConfig.value.darkMode
   store.loginLayout = localConfig.value.loginLayout
   store.loginWallpaper = localConfig.value.loginWallpaper
+  store.loginStyle = localConfig.value.loginStyle
 
   // 应用样式
   store.applyConfigs()
@@ -336,7 +482,8 @@ watch(
     localConfig.value.grayMode,
     localConfig.value.darkMode,
     localConfig.value.loginLayout,
-    localConfig.value.loginWallpaper
+    localConfig.value.loginWallpaper,
+    localConfig.value.loginStyle
   ],
   () => {
     applyPreview()
@@ -345,10 +492,17 @@ watch(
 
 // 初始化
 onMounted(async () => {
-  await store.fetchConfigs()
-  syncFromStore()
-  // 初始化后应用一次配置，确保布局正确显示
-  applyPreview()
+  try {
+    await store.fetchConfigs()
+    syncFromStore()
+    // 初始化后应用一次配置，确保布局正确显示
+    applyPreview()
+  } finally {
+    // 延迟一点时间让用户看到加载动画
+    setTimeout(() => {
+      initialLoading.value = false
+    }, 300)
+  }
 })
 
 // 切换导航模式 - 仅更新本地状态，点击保存后才会生效
@@ -370,10 +524,16 @@ const resetConfig = () => {
     grayMode: false,
     darkMode: false,
     loginLayout: 'center',
-    loginWallpaper: ''
+    loginWallpaper: '',
+    loginStyle: 'default'
   }
   // watch 会自动触发 applyPreview()
   ElMessage.info('已恢复默认设置，请点击保存以持久化')
+}
+
+// 切换登录样式
+const changeLoginStyle = (style: 'default' | 'modern' | 'glassmorphism' | 'gradient' | 'split-screen' | 'bento') => {
+  localConfig.value.loginStyle = style
 }
 
 // 保存配置到数据库
@@ -389,6 +549,7 @@ const handleSave = async () => {
       store.saveConfig('sys.layout.navMode', localConfig.value.navMode),
       store.saveConfig('sys.login.layout', localConfig.value.loginLayout),
       store.saveConfig('sys.login.wallpaper', localConfig.value.loginWallpaper),
+      store.saveConfig('sys.login.style', localConfig.value.loginStyle),
       store.saveConfig('sys.display.weakMode', String(localConfig.value.weakMode)),
       store.saveConfig('sys.display.grayMode', String(localConfig.value.grayMode)),
     ])
@@ -414,6 +575,114 @@ const handleSave = async () => {
 </script>
 
 <style scoped>
+/* ==================== 加载遮罩 ==================== */
+.loading-overlay {
+  @apply fixed inset-0 z-50 flex items-center justify-center;
+  background: var(--page-bg);
+}
+
+.loading-container {
+  @apply flex flex-col items-center gap-6;
+}
+
+/* ==================== 旋转加载动画 ==================== */
+.spinner {
+  @apply relative;
+  width: 64px;
+  height: 64px;
+}
+
+.spinner-ring {
+  @apply absolute rounded-full;
+  width: 100%;
+  height: 100%;
+  border: 3px solid transparent;
+  animation: spinner-rotate 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.spinner-ring:nth-child(1) {
+  border-top-color: #3b82f6;
+  animation-delay: -0.45s;
+}
+
+.spinner-ring:nth-child(2) {
+  border-right-color: #8b5cf6;
+  animation-delay: -0.3s;
+}
+
+.spinner-ring:nth-child(3) {
+  border-bottom-color: #10b981;
+  animation-delay: -0.15s;
+}
+
+.spinner-ring:nth-child(4) {
+  border-left-color: #f97316;
+}
+
+@keyframes spinner-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==================== 加载文本 ==================== */
+.loading-text {
+  @apply text-sm font-medium tracking-wide;
+  color: var(--text-secondary);
+  animation: loading-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes loading-pulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ==================== 加载过渡动画 ==================== */
+.loading-fade-enter-active,
+.loading-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.loading-fade-enter-from,
+.loading-fade-leave-to {
+  opacity: 0;
+}
+
+/* ==================== 内容模糊效果 ==================== */
+.content-blurred {
+  filter: blur(4px);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ==================== 尊重用户动画偏好 ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .spinner-ring {
+    animation-duration: 3s;
+  }
+
+  .loading-text {
+    animation: none;
+  }
+
+  .loading-fade-enter-active,
+  .loading-fade-leave-active {
+    transition: opacity 0.15s ease;
+  }
+
+  .content-blurred {
+    filter: none;
+    opacity: 0.5;
+  }
+}
+
 /* ==================== 页面背景 ==================== */
 .glass-bg {
   @apply min-h-screen;
@@ -740,5 +1009,198 @@ const handleSave = async () => {
 
 :deep(.modern-radio .el-radio__input.is-checked .el-radio__inner) {
   @apply bg-blue-500 border-blue-500;
+}
+
+/* ==================== 登录样式选择器 ==================== */
+.login-style-grid {
+  @apply grid grid-cols-2 sm:grid-cols-3 gap-4;
+}
+
+.login-style-card {
+  @apply relative p-3 rounded-xl border-2 cursor-pointer transition-all duration-200;
+  background: var(--input-bg);
+  border-color: var(--border-color);
+}
+
+.login-style-card:hover {
+  background: var(--hover-bg);
+  border-color: var(--text-muted);
+}
+
+.login-style-active {
+  @apply border-blue-400 bg-blue-50/70;
+}
+
+.dark .login-style-active {
+  @apply border-blue-500;
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.style-preview {
+  @apply w-full h-20 rounded-lg mb-3 overflow-hidden relative;
+}
+
+/* Default 预览 */
+.default-preview {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.default-preview .preview-card {
+  @apply w-16 h-10 rounded-lg;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* Modern 预览 */
+.modern-preview {
+  @apply flex overflow-hidden;
+}
+
+.modern-preview .preview-left {
+  @apply w-1/2 h-full bg-gradient-to-br from-blue-600 to-indigo-700;
+}
+
+.modern-preview .preview-right {
+  @apply w-1/2 h-full bg-slate-100 flex items-center justify-center;
+}
+
+.dark .modern-preview .preview-right {
+  @apply bg-slate-800;
+}
+
+.modern-preview .preview-form {
+  @apply w-10 h-8 rounded bg-white shadow-sm;
+}
+
+/* Glassmorphism 预览 */
+.glass-preview {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.glass-preview .preview-blob {
+  @apply absolute w-12 h-12 rounded-full;
+  background: rgba(255, 255, 255, 0.3);
+  filter: blur(20px);
+}
+
+.glass-preview .preview-glass-card {
+  @apply w-14 h-9 rounded-lg relative z-10;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Gradient 预览 */
+.gradient-preview {
+  background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gradient-preview .preview-gradient-bg {
+  @apply absolute inset-0;
+  background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.5), transparent 70%);
+}
+
+.gradient-preview .preview-gradient-card {
+  @apply w-14 h-9 rounded-lg relative z-10;
+  background: rgba(15, 15, 35, 0.8);
+  border: 1px solid rgba(139, 92, 246, 0.5);
+}
+
+/* Split Screen 预览 */
+.split-preview {
+  @apply flex overflow-hidden;
+}
+
+.split-preview .preview-split-left {
+  @apply w-1/2 h-full bg-gradient-to-br from-purple-600 to-pink-500;
+}
+
+.split-preview .preview-split-right {
+  @apply w-1/2 h-full bg-slate-50 flex items-center justify-center p-2;
+}
+
+.dark .split-preview .preview-split-right {
+  @apply bg-slate-800;
+}
+
+.split-preview .preview-split-form {
+  @apply w-full h-6 rounded bg-white shadow;
+}
+
+/* Bento 预览 */
+.bento-preview {
+  @apply relative overflow-hidden;
+  background: #f1f5f9;
+}
+
+.dark .bento-preview {
+  background: #1e293b;
+}
+
+.bento-preview .preview-bento-1 {
+  @apply absolute w-10 h-10 rounded-lg top-1 left-1;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  opacity: 0.6;
+}
+
+.bento-preview .preview-bento-2 {
+  @apply absolute w-8 h-8 rounded-lg bottom-1 right-1;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  opacity: 0.6;
+}
+
+.bento-preview .preview-bento-card {
+  @apply absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-12 h-8 rounded-lg;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dark .bento-preview .preview-bento-card {
+  background: rgba(30, 41, 59, 0.9);
+}
+
+/* 样式名称和描述 */
+.style-name {
+  @apply block text-sm font-medium text-center mb-1;
+  color: var(--text-primary);
+}
+
+.login-style-active .style-name {
+  @apply text-blue-600;
+}
+
+.dark .login-style-active .style-name {
+  @apply text-blue-400;
+}
+
+.style-desc {
+  @apply block text-xs text-center;
+  color: var(--text-muted);
+}
+
+.style-check {
+  @apply absolute top-2 right-2 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-white transition-opacity duration-200;
+}
+
+.style-check.opacity-100 {
+  opacity: 1;
+}
+
+.style-check.opacity-0 {
+  opacity: 0;
 }
 </style>

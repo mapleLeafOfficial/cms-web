@@ -3,12 +3,30 @@ import { ref } from 'vue'
 
 const LOGIN_USER_KEY = 'loginUser'
 
+/**
+ * 角色信息
+ */
+export interface Role {
+  id?: number
+  roleName?: string
+  roleKey?: string
+  description?: string
+}
+
+/**
+ * 登录用户信息（匹配后端 UserVO）
+ */
 export interface LoginUser {
   id?: number
   userName?: string
   userAccount?: string
   userAvatar?: string
-  userRole?: string
+  userStatus?: number
+  createTime?: string
+  updateTime?: string
+  roles?: Role[]
+  // 兼容旧字段
+  userRole?: string  // 已废弃，请使用 roles
 }
 
 export const useLoginUserStore = defineStore('loginUser', () => {

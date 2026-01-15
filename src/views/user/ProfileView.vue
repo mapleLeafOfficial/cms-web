@@ -58,9 +58,16 @@
                 </el-col>
               </el-row>
               <el-form-item label="用户角色">
-                <el-tag v-if="loginUserStore.loginUser.userRole" type="success" class="role-tag">
-                  {{ formatRole(loginUserStore.loginUser.userRole) }}
-                </el-tag>
+                <div v-if="displayRoles.length > 0" class="flex gap-2">
+                  <el-tag
+                    v-for="role in displayRoles"
+                    :key="role.id"
+                    :type="getRoleTagType(role.roleKey || '')"
+                    class="role-tag"
+                  >
+                    {{ role.roleName }}
+                  </el-tag>
+                </div>
                 <el-tag v-else type="info" class="role-tag">普通用户</el-tag>
               </el-form-item>
               <el-form-item>
@@ -206,13 +213,16 @@ const passwordRules = {
 // Computed
 const userAccount = computed(() => loginUserStore.loginUser.userAccount || '')
 
-// Methods
-const formatRole = (role: string) => {
-  const roleMap: Record<string, string> = {
-    'admin': '管理员',
-    'user': '普通用户'
-  }
-  return roleMap[role] || role
+// 显示角色列表
+const displayRoles = computed(() => {
+  return loginUserStore.loginUser.roles || []
+})
+
+// 获取角色标签类型
+const getRoleTagType = (roleKey: string) => {
+  if (roleKey === 'admin') return 'danger'
+  if (roleKey === 'user') return 'info'
+  return 'success'
 }
 
 const handleUpdateProfile = async () => {
